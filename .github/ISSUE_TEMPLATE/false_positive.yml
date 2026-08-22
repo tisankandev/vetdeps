@@ -1,0 +1,39 @@
+name: False positive
+description: vetdeps flagged a package that is actually fine
+title: "[false positive] "
+labels: ["false positive", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most valuable report you can file. A tool that flags a legitimate
+        package gets uninstalled, so this is treated as a defect, not a tuning request.
+  - type: input
+    id: package
+    attributes:
+      label: Package that was wrongly flagged
+      placeholder: chalk-cli
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What vetdeps printed
+      description: Paste the full output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this package is legitimate
+      description: Author, repository, how long it has existed, roughly how widely it is used.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: vetdeps version
+      description: Output of `npx vetdeps --version` or the version in your package.json
+    validations:
+      required: true

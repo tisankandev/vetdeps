@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { auditPackages } from "../engine/audit.js";
 import { readProject } from "../engine/project.js";
@@ -13,7 +14,7 @@ import type { Verdict } from "../types.js";
 export { parseSpec };
 
 export interface CliArgs {
-  command: "audit" | "check" | "install" | "init" | "guard" | "hook" | "help";
+  command: "audit" | "check" | "install" | "init" | "guard" | "hook" | "help" | "version";
   packages: string[];
   strict: boolean;
   json: boolean;
@@ -22,7 +23,7 @@ export interface CliArgs {
 
 export interface InstallCommand { command: string; args: string[]; }
 
-const COMMANDS = new Set(["audit", "install", "init", "guard", "hook", "help"]);
+const COMMANDS = new Set(["audit", "install", "init", "guard", "hook", "help", "version"]);
 
 export function parseCliArgs(argv: string[]): CliArgs {
   const { values, positionals } = parseArgs({
@@ -32,13 +33,17 @@ export function parseCliArgs(argv: string[]): CliArgs {
       json: { type: "boolean", default: false },
       agent: { type: "boolean", default: false },
       ci: { type: "boolean", default: false },
-      help: { type: "boolean", short: "h", default: false }
+      help: { type: "boolean", short: "h", default: false },
+      version: { type: "boolean", short: "v", default: false }
     },
     allowPositionals: true,
     strict: false
   });
 
   const first = positionals[0];
+  if (values.version) {
+    return { command: "version", packages: [], strict: false, json: false, agent: false };
+  }
   if (values.help || first === "help") {
     return { command: "help", packages: [], strict: false, json: false, agent: false };
   }
@@ -92,8 +97,23 @@ const HELP = `
   vetdeps --json              machine readable output
 `;
 
+/** Read from package.json so the number can never drift from what was published. */
+export function readVersion(): string {
+  try {
+    const url = new URL("../../package.json", import.meta.url);
+    return (JSON.parse(readFileSync(url, "utf8")) as { version?: string }).version ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 export async function main(argv: string[]): Promise<number> {
   const args = parseCliArgs(argv);
+
+  if (args.command === "version") {
+    process.stdout.write(readVersion() + "\n");
+    return 0;
+  }
 
   if (args.command === "help") {
     process.stdout.write(HELP);

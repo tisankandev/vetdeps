@@ -1,0 +1,40 @@
+name: Missed detection
+description: vetdeps said a bad package was fine
+title: "[missed] "
+labels: ["missed detection", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste malicious code here. A package name and an advisory link
+        is enough.
+  - type: input
+    id: package
+    attributes:
+      label: Package that should have been flagged
+      placeholder: some-package@1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it
+      options:
+        - Typosquat or hallucinated name
+        - Confirmed malware with a published advisory
+        - Confirmed malware with no advisory yet
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: advisory
+    attributes:
+      label: Advisory link, if one exists
+      placeholder: https://osv.dev/vulnerability/MAL-2025-48781
+  - type: textarea
+    id: output
+    attributes:
+      label: What vetdeps printed
+      render: text
+    validations:
+      required: true

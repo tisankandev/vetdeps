@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability in vetdeps
+    url: https://github.com/Tisankan-dev/vetdeps/security/advisories/new
+    about: Please report privately, not as a public issue.
+  - name: Report a malicious package on npm
+    url: https://www.npmjs.com/support
+    about: vetdeps cannot fix this. Report it to npm directly.
+  - name: Questions and ideas
+    url: https://github.com/Tisankan-dev/vetdeps/discussions
+    about: Ask anything here.

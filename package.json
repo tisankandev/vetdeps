@@ -1,22 +1,53 @@
 {
   "name": "vetdeps",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Tells you whether a package you are about to install is the one you think it is. Catches typosquats, AI-hallucinated package names and known malware. Zero dependencies, zero telemetry.",
   "keywords": [
     "npm",
     "security",
     "supply-chain",
+    "supply-chain-security",
+    "supply-chain-attack",
     "typosquat",
+    "typosquatting",
     "slopsquatting",
+    "slopsquat",
+    "hallucinated-package",
     "malware",
+    "malicious-package",
+    "osv",
+    "advisory",
+    "vulnerability",
     "dependencies",
+    "dependency-security",
     "audit",
-    "install",
+    "npm-audit",
+    "preinstall",
     "ai",
-    "agent"
+    "ai-agent",
+    "agent",
+    "claude-code",
+    "cursor",
+    "mcp",
+    "cli",
+    "devsecops",
+    "zero-dependencies"
   ],
   "license": "MIT",
-  "author": "Tisankan Jeyakumar",
+  "author": {
+    "name": "Tisankan Jeyakumar",
+    "email": "tisankanvc@gmail.com",
+    "url": "https://tisankan.dev"
+  },
+  "homepage": "https://github.com/Tisankan-dev/vetdeps#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tisankan-dev/vetdeps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Tisankan-dev/vetdeps/issues"
+  },
+  "funding": "https://github.com/sponsors/Tisankan-dev",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -30,8 +61,16 @@
   },
   "files": [
     "dist",
-    "readme.md"
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.d.ts",
+    "!dist/**/*.test.d.ts.map",
+    "readme.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc && node scripts/copy-data.mjs",
     "test": "node --test \"dist/**/*.test.js\"",
