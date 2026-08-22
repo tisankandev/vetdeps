@@ -118,6 +118,28 @@ as section 2.3 shows it almost never happens any more, because the attacker has
 already registered the name. It stays in the list as a cheap decisive check, not as
 the basis of the verdict.
 
+#### Known limit of the malware signal, found during implementation 2026-08-22
+
+The OSV `querybatch` endpoint returns only `id` and `modified` per advisory. It does
+not return `summary`. The implementation therefore enriches each unique advisory id
+through `/v1/vulns/{id}`, deduplicated, so a clean project still costs zero extra
+requests.
+
+More important is what this signal can and cannot do. `MAL-` is the OpenSSF
+malicious-packages feed and is the only machine-readable "this is malware" marker OSV
+offers. GHSA advisories are mostly ordinary CVEs, so they are surfaced as information
+and only count as malware when the summary says so outright.
+
+This means a compromise that received only a GHSA whose wording avoids the word
+malicious is not flagged as malware. `event-stream` is the worked example: the most
+famous npm supply chain attack there is returns only `GHSA-mh6f-8j2x-4483`, with the
+summary "Critical severity vulnerability that affects event-stream and flatmap-stream".
+It is still reported as an advisory, just not as malware.
+
+Do not paper over this by loosening the keyword match. Catching that class properly
+needs source analysis, which section 10 puts out of scope for v1. CVE scanning remains
+`npm audit`'s job, not ours.
+
 All sources are public, free and need no API key or account.
 
 ### 4.2 Name confusion rules
