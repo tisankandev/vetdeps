@@ -4,8 +4,13 @@ import { auditPackages } from "../engine/audit.js";
 import { readProject } from "../engine/project.js";
 import { loadCorpus } from "../engine/corpus.js";
 import { renderReport } from "./report.js";
-import type { ProjectRef } from "../engine/project.js";
+import { writeInit } from "./guard.js";
+import { runAgentHook } from "./agent-hook.js";
+import { parseSpec } from "./spec.js";
 import type { Verdict } from "../types.js";
+
+// Re-exported so existing callers that import parseSpec from here keep working.
+export { parseSpec };
 
 export interface CliArgs {
   command: "audit" | "check" | "install" | "init" | "guard" | "hook" | "help";
@@ -75,13 +80,6 @@ export function runInstall(cmd: InstallCommand): number {
   return result.status ?? 1;
 }
 
-/** `name`, `name@1.2.3` and `@scope/name@1.2.3` all have to parse correctly. */
-export function parseSpec(spec: string): ProjectRef {
-  const at = spec.lastIndexOf("@");
-  if (at > 0) return { name: spec.slice(0, at), version: spec.slice(at + 1) };
-  return { name: spec };
-}
-
 const HELP = `
   vetdeps - tells you whether a package you are about to install is the one you think it is
 
@@ -101,6 +99,9 @@ export async function main(argv: string[]): Promise<number> {
     process.stdout.write(HELP);
     return 0;
   }
+
+  if (args.command === "init") return writeInit(process.cwd(), args.agent);
+  if (args.command === "hook") return runAgentHook();
 
   const corpus = loadCorpus();
   const refs = args.command === "audit" || args.command === "guard"
