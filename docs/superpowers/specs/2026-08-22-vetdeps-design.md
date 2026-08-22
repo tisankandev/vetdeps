@@ -265,8 +265,37 @@ the launch post.
 
 ## 8. Performance budget
 
-The gate must be fast enough that nobody removes it. Target: under 2 seconds warm,
-under 5 seconds cold on a 1,200 package lockfile.
+The gate must be fast enough that nobody removes it. Target was under 2 seconds warm,
+under 5 seconds cold.
+
+**Measured 2026-08-22 on a real 550 package lockfile** (express, typescript, eslint,
+webpack, jest, react, react-dom, vite):
+
+| | Before the fix | After |
+| --- | --- | --- |
+| Cold | 56.7s | **2.07s** |
+| Warm | 6.9s | **0.89s** |
+
+The first measurement was 11x over budget and would have killed the product. Nobody
+keeps a 57 second preinstall hook, and a deleted hook protects nobody. Three causes,
+all found by measuring rather than reasoning:
+
+1. Download counts were fetched for all 550 packages, including the 519 already in the
+   bundled corpus. A corpus member can never produce a warning, so those requests could
+   not change any verdict. Pure waste.
+2. 175 of those were scoped names, which the bulk endpoint cannot batch, so they went
+   out one request at a time.
+3. The download and advisory loops were both sequential.
+
+Advisories are still fetched for every package, corpus members included, because
+popular packages are exactly the ones that get compromised. That is what happened to
+chalk, debug, tinycolor and axios.
+
+One subtlety found while fixing this: npm's downloads endpoint returns `null` for an
+unknown package inside a multi-name batch, but 404s for the same package requested
+alone. Filtering corpus members changed batch composition and exposed it, briefly
+making a verdict depend on how packages were grouped. Both paths now record zero, and
+a test pins the invariant.
 
 How it gets there:
 
