@@ -8,6 +8,9 @@
 [![provenance](https://img.shields.io/badge/provenance-signed-brightgreen?logo=npm&logoColor=white)](https://www.npmjs.com/package/vetdeps#provenance)
 [![CI](https://img.shields.io/github/actions/workflow/status/Tisankan-dev/vetdeps/ci.yml?branch=main&logo=github&label=ci)](https://github.com/Tisankan-dev/vetdeps/actions)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![downloads](https://img.shields.io/npm/dm/vetdeps?color=cb3837&label=downloads%2Fmonth)](https://www.npmjs.com/package/vetdeps)
+[![install size](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpackagephobia.com%2Fv2%2Fapi.json%3Fp%3Dvetdeps&query=%24.install.pretty&label=install%20size&color=blue)](https://packagephobia.com/result?p=vetdeps)
+[![good first issues](https://img.shields.io/github/issues/Tisankan-dev/vetdeps/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Tisankan-dev/vetdeps/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/Tisankan-dev/vetdeps/blob/main/package.json)
 [![zero telemetry](https://img.shields.io/badge/telemetry-none-brightgreen)](#what-it-will-not-do)
