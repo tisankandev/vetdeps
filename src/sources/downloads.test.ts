@@ -46,3 +46,28 @@ test("records nothing at all when the request fails", async () => {
   const result = await fetchWeeklyDownloads(["express"], broken as any);
   assert.equal(result.has("express"), false);
 });
+
+// A lone unscoped name (no batch companions) hits npm's single-name codepath,
+// which 404s for "no data" instead of returning a null map entry like the
+// multi-name codepath does for the same case. Both must resolve to the same
+// zero, since a package's adoption signal must not depend on batch size.
+test("records zero for a lone unscoped name that 404s, same as a null in a batch", async () => {
+  const fake = async () => new Response(JSON.stringify({ error: "package lodashs not found" }), { status: 404 });
+  const result = await fetchWeeklyDownloads(["lodashs"], fake as any);
+  assert.equal(result.get("lodashs"), 0);
+});
+
+test("runs requests concurrently rather than one after another", async () => {
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const fake = async (url: any) => {
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise((r) => setTimeout(r, 10));
+    inFlight--;
+    return new Response(JSON.stringify({ downloads: 1 }), { status: 200 });
+  };
+  const scoped = Array.from({ length: 20 }, (_, i) => `@scope/pkg-${i}`);
+  await fetchWeeklyDownloads(scoped, fake as any);
+  assert.ok(maxInFlight > 1, `expected concurrent requests, saw max ${maxInFlight}`);
+});

@@ -38,9 +38,17 @@ export async function auditPackages(refs: ProjectRef[], options: AuditOptions): 
   const checkable = refs.filter((r) => !r.private);
   const skipped = refs.filter((r) => r.private);
 
+  // A corpus member can never produce a warning: name-confusion returns empty for
+  // it by definition, and brand-new and install-script both need registry fields we
+  // deliberately never fetch for it. So its download count cannot change any verdict
+  // and asking for it is pure waste. On a real 550 package project this removes 519
+  // of them. Advisories are NOT filtered this way, because popular packages are
+  // exactly the ones that get compromised.
+  const needDownloads = checkable.filter((r) => !corpus.has(r.name));
+
   const [downloads, advisories] = await Promise.all([
-    checkable.length
-      ? fetchWeeklyDownloads(checkable.map((r) => r.name), fetchImpl)
+    needDownloads.length
+      ? fetchWeeklyDownloads(needDownloads.map((r) => r.name), fetchImpl)
       : Promise.resolve(new Map<string, number>()),
     checkable.length
       ? fetchAdvisories(checkable.map((r) => ({ name: r.name, version: r.version })), fetchImpl)

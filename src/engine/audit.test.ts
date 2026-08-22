@@ -71,6 +71,18 @@ test("a corpus member never triggers a registry call", async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("does not ask for download counts of corpus members", async () => {
+  const { cache, dir } = tempCache();
+  const asked: string[] = [];
+  const spy = async (url: any, init?: any) => {
+    if (String(url).includes("api.npmjs.org")) asked.push(String(url));
+    return fakeFetch(url, init);
+  };
+  await auditPackages([{ name: "express", version: "4.18.2" }], { corpus, fetchImpl: spy as any, cache });
+  assert.equal(asked.length, 0);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("a second audit of the same package makes no registry call", async () => {
   const { cache, dir } = tempCache();
   let registryCalls = 0;

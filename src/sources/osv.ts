@@ -57,8 +57,15 @@ export async function fetchAdvisories(
 ): Promise<Map<string, Advisory[]>> {
   const idsByKey = new Map<string, string[]>();
 
+  // Each OSV_BATCH slice is an independent request, so fetch them through a bounded
+  // worker pool instead of one after another. idsByKey.set is safe from multiple
+  // workers because each batch writes keys for its own distinct set of refs.
+  const batches: PackageRef[][] = [];
   for (let i = 0; i < refs.length; i += OSV_BATCH) {
-    const batch = refs.slice(i, i + OSV_BATCH);
+    batches.push(refs.slice(i, i + OSV_BATCH));
+  }
+
+  const queryBatch = async (batch: PackageRef[]): Promise<void> => {
     try {
       const res = await fetchImpl(QUERYBATCH_ENDPOINT, {
         method: "POST",
@@ -70,7 +77,7 @@ export async function fetchAdvisories(
           }))
         })
       });
-      if (!res.ok) continue;
+      if (!res.ok) return;
 
       const body = (await res.json()) as { results?: Array<{ vulns?: Array<{ id: string }> }> };
       body.results?.forEach((result, index) => {
@@ -81,7 +88,18 @@ export async function fetchAdvisories(
     } catch {
       // Fail open.
     }
-  }
+  };
+
+  const batchWorker = async (): Promise<void> => {
+    while (batches.length > 0) {
+      const batch = batches.shift();
+      if (batch === undefined) return;
+      await queryBatch(batch);
+    }
+  };
+
+  const batchWorkerCount = Math.min(ENRICH_CONCURRENCY, batches.length);
+  await Promise.all(Array.from({ length: batchWorkerCount }, () => batchWorker()));
 
   // A clean project has no advisory ids at all, so it triggers zero enrichment requests.
   const uniqueIds = new Set<string>();
