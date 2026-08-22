@@ -34,19 +34,6 @@ test("catches a dropped scope", () => {
   assert.equal(m[0]?.target, "@types/node");
 });
 
-test("catches an added suffix in the reverse direction", () => {
-  const m = findConfusableMatches("node-fetch-js", corpus);
-  assert.equal(m[0]?.target, "node-fetch");
-});
-
-test("catches an added ecosystem prefix in the reverse direction", () => {
-  const m = findConfusableMatches("eslint-plugin-prettier-typo", corpus);
-  assert.equal(m.length, 0);
-  const n = findConfusableMatches("eslint-plugin-prettier", new Set(["prettier"]));
-  assert.equal(n[0]?.rule, "prefix-add");
-  assert.equal(n[0]?.target, "prettier");
-});
-
 test("catches reordered words", () => {
   const m = findConfusableMatches("fetch-node", corpus);
   assert.equal(m[0]?.rule, "reorder");
@@ -71,4 +58,18 @@ test("does not flag short legitimate names", () => {
 
 test("does not flag an unrelated legitimate name", () => {
   assert.deepEqual(findConfusableMatches("react-fetch-hook", corpus), []);
+});
+
+// Regression: these are legitimate packages. Stripping an affix from the candidate
+// flagged both, which is the kind of false positive that gets a security tool deleted.
+test("does not flag legitimate companion packages", () => {
+  const wide = new Set(["chalk", "vue", "express"]);
+  assert.deepEqual(findConfusableMatches("chalk-cli", wide), []);
+  assert.deepEqual(findConfusableMatches("vite-plugin-vue", wide), []);
+});
+
+test("still catches a dropped prefix, which is the valuable direction", () => {
+  const m = findConfusableMatches("unused-imports", corpus);
+  assert.equal(m[0]?.rule, "prefix-drop");
+  assert.equal(m[0]?.target, "eslint-plugin-unused-imports");
 });

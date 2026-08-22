@@ -5,7 +5,7 @@ const PREFIXES = [
 const SUFFIXES = ["-loader", "-cli", "-js", "-node", "-plugin"];
 
 export interface Match {
-  rule: "typo" | "prefix-drop" | "prefix-add" | "suffix-drop" | "suffix-add" | "scope-drop" | "reorder";
+  rule: "typo" | "prefix-drop" | "suffix-drop" | "scope-drop" | "reorder";
   target: string;
   distance: number;
 }
@@ -49,6 +49,11 @@ const wordKey = (s: string): string =>
  * Returns every corpus name the candidate could be confused with, nearest first.
  * A candidate that is itself in the corpus is never confusable, by definition.
  * Callers must still apply the adoption gate before turning a match into a warning.
+ *
+ * Affix rules only ADD an affix to the candidate, never strip one. Stripping was
+ * tried and removed: it flagged chalk-cli as chalk and vite-plugin-vue as vue, both
+ * legitimate, because <tool>-plugin-<x> and <tool>-cli are normal naming. For a
+ * security tool a false positive is fatal, so the weaker direction is not worth it.
  */
 export function findConfusableMatches(name: string, corpus: Set<string>): Match[] {
   if (corpus.has(name)) return [];
@@ -58,15 +63,9 @@ export function findConfusableMatches(name: string, corpus: Set<string>): Match[
 
   for (const p of PREFIXES) {
     if (corpus.has(p + name)) hits.push({ rule: "prefix-drop", target: p + name, distance: 0 });
-    if (name.startsWith(p) && corpus.has(name.slice(p.length))) {
-      hits.push({ rule: "prefix-add", target: name.slice(p.length), distance: 0 });
-    }
   }
   for (const s of SUFFIXES) {
     if (corpus.has(name + s)) hits.push({ rule: "suffix-drop", target: name + s, distance: 0 });
-    if (name.endsWith(s) && corpus.has(name.slice(0, -s.length))) {
-      hits.push({ rule: "suffix-add", target: name.slice(0, -s.length), distance: 0 });
-    }
   }
   for (const c of corpus) {
     if (!c.startsWith("@")) continue;
