@@ -232,3 +232,23 @@ test("bun.lock: malformed content returns an empty array rather than throwing", 
     assert.deepEqual(readProject(dir), []);
   });
 });
+
+// Regression: readNpmLock and readPnpmLock had no error handling, so a corrupt
+// lockfile threw uncaught. That crashed the preinstall gate, which fails npm install
+// outright. Breaking somebody's install is the one thing this tool promises not to do.
+test("a corrupt lockfile of any kind returns nothing instead of throwing", () => {
+  const corrupt = "{ this is not valid json";
+  for (const file of ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"]) {
+    withTempDir((dir) => {
+      writeFileSync(join(dir, file), corrupt);
+      assert.deepEqual(readProject(dir), [], `${file} should fail open`);
+    });
+  }
+});
+
+test("a corrupt package.json returns nothing instead of throwing", () => {
+  withTempDir((dir) => {
+    writeFileSync(join(dir, "package.json"), "{ not json");
+    assert.deepEqual(readProject(dir), []);
+  });
+});

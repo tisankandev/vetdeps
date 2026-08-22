@@ -166,18 +166,35 @@ function readManifest(file: string): ProjectRef[] {
 }
 
 /** Prefers a lockfile because it carries exact versions and the resolved registry. */
+/**
+ * Every reader runs behind this. A corrupt or truncated lockfile must never throw,
+ * because this same code runs inside the preinstall gate, where an uncaught error
+ * fails `npm install` outright. Breaking somebody's install to tell them their
+ * lockfile is odd is far worse than checking nothing, and "it will not break your
+ * install" is a promise this package makes in its readme.
+ */
+function readSafely(label: string, read: () => ProjectRef[]): ProjectRef[] {
+  try {
+    return read();
+  } catch {
+    process.stderr.write(`vetdeps: could not read ${label}, skipping the check\n`);
+    return [];
+  }
+}
+
+/** Prefers a lockfile because it carries exact versions and the resolved registry. */
 export function readProject(dir: string): ProjectRef[] {
   const npmLock = join(dir, "package-lock.json");
-  if (existsSync(npmLock)) return readNpmLock(npmLock);
+  if (existsSync(npmLock)) return readSafely("package-lock.json", () => readNpmLock(npmLock));
 
   const pnpmLock = join(dir, "pnpm-lock.yaml");
-  if (existsSync(pnpmLock)) return readPnpmLock(pnpmLock);
+  if (existsSync(pnpmLock)) return readSafely("pnpm-lock.yaml", () => readPnpmLock(pnpmLock));
 
   const yarnLock = join(dir, "yarn.lock");
-  if (existsSync(yarnLock)) return readYarnLock(yarnLock);
+  if (existsSync(yarnLock)) return readSafely("yarn.lock", () => readYarnLock(yarnLock));
 
   const bunLock = join(dir, "bun.lock");
-  if (existsSync(bunLock)) return readBunLock(bunLock);
+  if (existsSync(bunLock)) return readSafely("bun.lock", () => readBunLock(bunLock));
 
   // Older bun writes a binary bun.lockb, which can't be parsed without bun itself.
   // Silence here would report a clean audit while checking nothing, so say why.
@@ -190,7 +207,7 @@ export function readProject(dir: string): ProjectRef[] {
   }
 
   const manifest = join(dir, "package.json");
-  if (existsSync(manifest)) return readManifest(manifest);
+  if (existsSync(manifest)) return readSafely("package.json", () => readManifest(manifest));
 
   return [];
 }
