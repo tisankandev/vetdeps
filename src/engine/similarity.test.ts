@@ -4,7 +4,7 @@ import { findConfusableMatches, allowedDistance } from "./similarity.js";
 
 const corpus = new Set([
   "express", "lodash", "@types/node", "node-fetch", "ajv", "jscodeshift",
-  "eslint-plugin-unused-imports", "eslint-plugin-prettier", "react-dom"
+  "eslint-plugin-unused-imports", "eslint-plugin-prettier", "react-dom", "prettier"
 ]);
 
 test("allowedDistance scales with name length", () => {
@@ -36,6 +36,25 @@ test("catches a dropped scope", () => {
 
 test("catches an added suffix in the reverse direction", () => {
   const m = findConfusableMatches("node-fetch-js", corpus);
+  assert.equal(m[0]?.target, "node-fetch");
+});
+
+test("catches an added ecosystem prefix in the reverse direction", () => {
+  const m = findConfusableMatches("eslint-plugin-prettier-typo", corpus);
+  assert.equal(m.length, 0);
+  const n = findConfusableMatches("eslint-plugin-prettier", new Set(["prettier"]));
+  assert.equal(n[0]?.rule, "prefix-add");
+  assert.equal(n[0]?.target, "prettier");
+});
+
+test("catches reordered words", () => {
+  const m = findConfusableMatches("fetch-node", corpus);
+  assert.equal(m[0]?.rule, "reorder");
+  assert.equal(m[0]?.target, "node-fetch");
+});
+
+test("treats underscores and dots as separators", () => {
+  const m = findConfusableMatches("node_fetch", corpus);
   assert.equal(m[0]?.target, "node-fetch");
 });
 
