@@ -4,17 +4,11 @@
 
 ## Why
 
-<!-- What was wrong, or what this makes possible. -->
+<!-- What was wrong, or what this makes possible. The what is in the diff; the why is not. -->
 
 ## Checklist
 
-- [ ] `npm run check` passes
-- [ ] `dependencies` in package.json is still empty
-- [ ] No telemetry, and no new data leaves the user's machine
-
-## If this touches a detection rule
-
-- [ ] I measured what it catches, with real package names and real numbers
-- [ ] I measured that it flags nothing legitimate, and the false positive benchmark in CONTRIBUTING.md still prints `0 false positives`
-
-<!-- Paste the before and after numbers here. -->
+- [ ] `npm test` passes
+- [ ] New behaviour has a test that would fail without it
+- [ ] No new runtime dependency, or the reason is explained above
+- [ ] Breaking changes have a migration note in the changelog

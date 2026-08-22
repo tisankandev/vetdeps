@@ -1,5 +1,5 @@
 name: Bug report
-description: Something is broken
+description: Something does not work
 title: "[bug] "
 labels: ["bug"]
 body:
@@ -19,19 +19,14 @@ body:
     id: repro
     attributes:
       label: Steps to reproduce
-      description: The exact command you ran.
-      render: shell
+      description: The smallest code that shows the problem.
+      render: javascript
     validations:
       required: true
-  - type: textarea
-    id: output
-    attributes:
-      label: Output
-      render: text
   - type: input
     id: version
     attributes:
-      label: vetdeps version
+      label: Package version
     validations:
       required: true
   - type: input
@@ -39,13 +34,6 @@ body:
     attributes:
       label: Node version
       description: Output of `node -v`
-    validations:
-      required: true
-  - type: dropdown
-    id: manager
-    attributes:
-      label: Package manager
-      options: [npm, pnpm, yarn, bun, other]
     validations:
       required: true
   - type: dropdown
