@@ -100,7 +100,7 @@ legitimate, because <tool>-plugin-<x> and <tool>-cli are normal naming.
 
 ## Good first contributions
 
-- `yarn.lock` and `bun.lock` readers in `src/engine/project.ts`. The npm and pnpm readers are there as a pattern, and neither uses a parser library.
+- A yarn berry (v2+) reader in `src/engine/project.ts`. The classic v1 reader is there as a pattern; berry's harder problem is that it usually drops the registry URL a private package needs to be told apart from a public one.
 - More ecosystem prefixes in `src/engine/similarity.ts`, with evidence they catch something real and flag nothing legitimate.
 - An MCP server surface, so any agent can query vetdeps directly.
 

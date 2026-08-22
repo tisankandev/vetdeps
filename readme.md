@@ -332,7 +332,7 @@ Stated plainly, because a security tool that oversells itself is worse than none
 - **`MAL-` is the malware signal.** OSV's `MAL-` feed is the only machine-readable "this is malware" marker available. GHSA advisories are surfaced as information but only count as malware when the summary says so outright. A compromise that received only a GHSA whose wording avoids the word malicious is reported as an advisory, not as malware. `event-stream` is the worked example.
 - **No source code analysis.** `vetdeps` reads metadata and advisories. It does not download or inspect tarballs, so it cannot detect novel malicious code nobody has reported yet.
 - **CVE scanning is not the job.** That is `npm audit`. This tool answers a different question: is this the package you meant?
-- **Lockfiles supported:** `package-lock.json` and `pnpm-lock.yaml`, falling back to `package.json`. `yarn.lock` and `bun.lock` are not read yet. [Contributions welcome](#contributing).
+- **Lockfiles supported:** `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` (classic v1) and `bun.lock`, falling back to `package.json`. Yarn berry (v2+) lockfiles are not read, because they usually drop the registry URL a private package needs to be told apart from a public one. The binary `bun.lockb` written by older bun versions is not read either; run `bun install --save-text-lockfile` to get a text `bun.lock` vetdeps can use. [Contributions welcome](#contributing).
 
 ---
 
