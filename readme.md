@@ -366,9 +366,9 @@ Two rules that are not negotiable, because they are the product:
 **Tisankan Jeyakumar**
 Chief Technical Officer, Yarl Ventures (PVT) Ltd, Sri Lanka
 
-[![Website](https://img.shields.io/badge/tisankan.dev-000?logo=aboutdotme&logoColor=white)](https://tisankan.dev)
+[![Website](https://img.shields.io/badge/tisankan.dev-000?logo=googlechrome&logoColor=white)](https://tisankan.dev)
 [![GitHub](https://img.shields.io/badge/Tisankan--dev-181717?logo=github&logoColor=white)](https://github.com/Tisankan-dev)
-[![Email](https://img.shields.io/badge/tisankanvc@gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:tisankanvc@gmail.com)
+[![Email](https://img.shields.io/badge/hello@tisankan.dev-EA4335?logo=maildotru&logoColor=white)](mailto:hello@tisankan.dev)
 
 ---
 

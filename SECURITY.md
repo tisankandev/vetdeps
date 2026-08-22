@@ -8,7 +8,7 @@ Use GitHub's private reporting:
 
 [**Report a vulnerability privately**](https://github.com/Tisankan-dev/vetdeps/security/advisories/new)
 
-Or email **tisankanvc@gmail.com** with `vetdeps security` in the subject line.
+Or email **hello@tisankan.dev** with `vetdeps security` in the subject line.
 
 Please include what you found, how to reproduce it, and what an attacker could do with it. You will get an acknowledgement within 72 hours.
 
