@@ -1,6 +1,6 @@
 {
   "name": "vetdeps",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Tells you whether a package you are about to install is the one you think it is. Catches typosquats, AI-hallucinated package names and known malware. Zero dependencies, zero telemetry.",
   "keywords": [
     "npm",
