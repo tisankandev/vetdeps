@@ -1,0 +1,45 @@
+{
+  "name": "vetdeps",
+  "version": "0.0.0",
+  "description": "Tells you whether a package you are about to install is the one you think it is. Catches typosquats, AI-hallucinated package names and known malware. Zero dependencies, zero telemetry.",
+  "keywords": [
+    "npm",
+    "security",
+    "supply-chain",
+    "typosquat",
+    "slopsquatting",
+    "malware",
+    "dependencies",
+    "audit",
+    "install",
+    "ai",
+    "agent"
+  ],
+  "license": "MIT",
+  "author": "Tisankan Jeyakumar",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "vetdeps": "./dist/surfaces/bin.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./guard": "./dist/surfaces/guard-entry.js"
+  },
+  "files": [
+    "dist",
+    "readme.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test \"dist/**/*.test.js\"",
+    "check": "tsc --noEmit && npm run build && npm test",
+    "corpus": "node scripts/build-corpus.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3"
+  }
+}
