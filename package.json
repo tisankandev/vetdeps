@@ -33,13 +33,14 @@
     "readme.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/copy-data.mjs",
     "test": "node --test \"dist/**/*.test.js\"",
     "check": "tsc --noEmit && npm run build && npm test",
     "corpus": "node scripts/build-corpus.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "npm-high-impact": "^1.13.0",
     "typescript": "^5.9.3"
   }
 }
