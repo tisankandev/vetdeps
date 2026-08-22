@@ -24,7 +24,14 @@ export async function fetchWeeklyDownloads(
         continue;
       }
       for (const [name, entry] of Object.entries(body)) {
-        if (entry && typeof entry.downloads === "number") out.set(name, entry.downloads);
+        if (entry && typeof entry.downloads === "number") {
+          out.set(name, entry.downloads);
+        } else if (entry === null) {
+          // The API answered and said it has no data for this package, which means
+          // genuinely no downloads. That is different from the API not answering,
+          // where we record nothing and the package stays unknown.
+          out.set(name, 0);
+        }
       }
     } catch {
       // Fail open: an unknown download count is not a finding.

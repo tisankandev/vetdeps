@@ -30,3 +30,19 @@ test("returns an empty map rather than throwing when the network fails", async (
   const result = await fetchWeeklyDownloads(["express"], broken as any);
   assert.equal(result.get("express"), undefined);
 });
+
+test("records zero when the api answers with an explicit null", async () => {
+  const fake = async () => new Response(JSON.stringify({
+    express: { downloads: 100 }, lodashs: null
+  }), { status: 200 });
+  const result = await fetchWeeklyDownloads(["express", "lodashs"], fake as any);
+  assert.equal(result.get("express"), 100);
+  assert.equal(result.get("lodashs"), 0);
+});
+
+// Fail open: a dead api must stay unknown, never become zero.
+test("records nothing at all when the request fails", async () => {
+  const broken = async () => { throw new Error("network down"); };
+  const result = await fetchWeeklyDownloads(["express"], broken as any);
+  assert.equal(result.has("express"), false);
+});
