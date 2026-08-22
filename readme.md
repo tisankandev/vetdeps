@@ -5,9 +5,9 @@
 **Tells you whether a package you are about to install is the one you think it is.**
 
 [![npm version](https://img.shields.io/npm/v/vetdeps?color=cb3837&logo=npm)](https://www.npmjs.com/package/vetdeps)
-[![npm downloads](https://img.shields.io/npm/dw/vetdeps?color=cb3837&logo=npm)](https://www.npmjs.com/package/vetdeps)
+[![provenance](https://img.shields.io/badge/provenance-signed-brightgreen?logo=npm&logoColor=white)](https://www.npmjs.com/package/vetdeps#provenance)
 [![CI](https://img.shields.io/github/actions/workflow/status/Tisankan-dev/vetdeps/ci.yml?branch=main&logo=github&label=ci)](https://github.com/Tisankan-dev/vetdeps/actions)
-[![license](https://img.shields.io/npm/l/vetdeps?color=blue)](./LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/Tisankan-dev/vetdeps/blob/main/package.json)
 [![zero telemetry](https://img.shields.io/badge/telemetry-none-brightgreen)](#what-it-will-not-do)
