@@ -73,7 +73,7 @@
   },
   "scripts": {
     "build": "tsc && node scripts/copy-data.mjs",
-    "test": "node --test \"dist/**/*.test.js\"",
+    "test": "node scripts/test.mjs",
     "check": "tsc --noEmit && npm run build && npm test",
     "corpus": "node scripts/build-corpus.mjs"
   },
