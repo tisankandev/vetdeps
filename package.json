@@ -53,7 +53,7 @@
     "node": ">=20"
   },
   "bin": {
-    "vetdeps": "./dist/surfaces/bin.js"
+    "vetdeps": "dist/surfaces/bin.js"
   },
   "exports": {
     ".": "./dist/index.js",
