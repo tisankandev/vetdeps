@@ -12,9 +12,20 @@ interface HookCommand { type: string; command: string; }
 interface HookEntry { matcher?: string; hooks?: HookCommand[]; }
 interface ClaudeSettings { hooks?: { PreToolUse?: HookEntry[] }; [key: string]: unknown; }
 
+/**
+ * Goes through npx because node_modules/.bin is not on PATH when the hook runs, so a
+ * bare `vetdeps hook` exits 127 and guards nothing. Measured: bare exits 127, this
+ * exits 2 and blocks correctly.
+ *
+ * --no-install matters. Without it npx would fetch vetdeps from the registry when it
+ * is missing, and a security tool that quietly downloads itself mid-hook is the last
+ * thing anyone wants. With it, a missing install fails loudly instead.
+ */
+export const HOOK_COMMAND = "npx --no-install vetdeps hook";
+
 const HOOK_ENTRY: HookEntry = {
   matcher: "Bash",
-  hooks: [{ type: "command", command: "vetdeps hook" }]
+  hooks: [{ type: "command", command: HOOK_COMMAND }]
 };
 
 function addPreinstall(dir: string): number {
@@ -53,7 +64,7 @@ function addAgentHook(dir: string): number {
   doc.hooks.PreToolUse ??= [];
 
   const already = doc.hooks.PreToolUse.some((entry) =>
-    entry.hooks?.some((h) => h.command === "vetdeps hook")
+    entry.hooks?.some((h) => h.command === HOOK_COMMAND)
   );
   if (!already) doc.hooks.PreToolUse.push(HOOK_ENTRY);
 

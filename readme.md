@@ -100,7 +100,21 @@ The single most valuable one. Your agent writes `npm i unused-imports` because a
 npx vetdeps init --agent
 ```
 
-That writes a `PreToolUse` hook into `.claude/settings.json`. Now the agent gets stopped:
+That writes a `PreToolUse` hook into `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "npx --no-install vetdeps hook" }] }
+    ]
+  }
+}
+```
+
+It goes through `npx` on purpose. `node_modules/.bin` is not on PATH when a hook runs, so a bare `vetdeps hook` exits 127 and guards nothing. `--no-install` means a missing install fails loudly rather than quietly downloading itself mid-hook.
+
+Hooks are picked up live, so there is no need to restart your session. Now the agent gets stopped:
 
 ```
 Blocked by vetdeps. Do not install this.

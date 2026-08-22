@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { writeInit, PREINSTALL_SCRIPT } from "./guard.js";
+import { writeInit, PREINSTALL_SCRIPT, HOOK_COMMAND } from "./guard.js";
 
 const withProject = (fn: (dir: string) => void): void => {
   const dir = mkdtempSync(join(tmpdir(), "vetdeps-init-"));
@@ -50,7 +50,10 @@ test("writes the agent hook into .claude/settings.json", () => {
     assert.ok(existsSync(file));
     const doc = JSON.parse(readFileSync(file, "utf8"));
     const cmds = doc.hooks.PreToolUse.flatMap((e: any) => e.hooks.map((h: any) => h.command));
-    assert.ok(cmds.includes("vetdeps hook"));
+    assert.ok(cmds.includes(HOOK_COMMAND));
+    // Regression: a bare "vetdeps hook" exits 127 because node_modules/.bin is not
+    // on PATH when the hook runs, so the guard silently does nothing.
+    assert.match(HOOK_COMMAND, /^npx --no-install /);
   });
 });
 
@@ -60,7 +63,7 @@ test("does not duplicate the agent hook when run twice", () => {
     writeInit(dir, true);
     const doc = JSON.parse(readFileSync(join(dir, ".claude", "settings.json"), "utf8"));
     const cmds = doc.hooks.PreToolUse.flatMap((e: any) => e.hooks.map((h: any) => h.command));
-    assert.equal(cmds.filter((c: string) => c === "vetdeps hook").length, 1);
+    assert.equal(cmds.filter((c: string) => c === HOOK_COMMAND).length, 1);
   });
 });
 
