@@ -16,6 +16,7 @@
 [![zero telemetry](https://img.shields.io/badge/telemetry-none-brightgreen)](#what-it-will-not-do)
 [![node](https://img.shields.io/node/v/vetdeps?logo=node.js&logoColor=white)](https://nodejs.org)
 [![types](https://img.shields.io/badge/types-included-blue?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support%20this%20work-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tisankanj)
 
 ```bash
 npx vetdeps
