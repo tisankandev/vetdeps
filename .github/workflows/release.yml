@@ -1,0 +1,52 @@
+# Publishes to npm on a version tag, using OIDC trusted publishing.
+#
+# No npm token is stored anywhere. npm is deprecating tokens that bypass 2FA, and a
+# long lived automation token in CI secrets is exactly the credential a supply chain
+# attacker wants. OIDC issues a short lived one per run instead.
+#
+# It also produces provenance, which cryptographically ties the published tarball to
+# this repository and this workflow run. For a package whose entire job is telling
+# people which dependencies to trust, being verifiably built from public source is
+# not a nice to have.
+#
+# One time setup, after 1.0.0 exists on npm:
+#   npmjs.com -> vetdeps -> Settings -> Trusted Publisher
+#   Organization or user: Tisankan-dev, Repository: vetdeps, Workflow: release.yml
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+      - run: npm run check
+
+      - name: Refuse to publish if the tag does not match package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg=$(node -p "require('./package.json').version")
+          echo "tag=$tag package.json=$pkg"
+          test "$tag" = "$pkg"
+
+      - name: Refuse to publish with runtime dependencies
+        run: |
+          count=$(node -p "Object.keys(require('./package.json').dependencies||{}).length")
+          echo "runtime dependencies: $count"
+          test "$count" -eq 0
+
+      - run: npm publish --provenance --access public
