@@ -33,6 +33,12 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
+      # OIDC trusted publishing needs npm 11.5.1 or newer. Node 22 ships npm 10.x,
+      # which has no OIDC support at all and fails with a misleading E404 that looks
+      # like the package does not exist rather than an auth problem.
+      - run: npm install -g npm@latest
+      - run: npm --version
+
       - run: npm ci
       - run: npm run check
 
